@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Change My Cursor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    #playground {
+      width: 100%;
+      height: 300px;
+      border: 2px dashed #4ade80;
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff00;
+      cursor: auto;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body class="bg-white text-gray-900">
+
+  <!-- Hero -->
+  <section class="text-center py-16 bg-gradient-to-r from-emerald-500 to-blue-600 text-white">
+    <h1 class="text-4xl md:text-6xl font-bold">Change My Cursor</h1>
+    <p class="mt-4 text-lg">Upload, Preview & Download your custom cursor for Linux & Devs</p>
+    <div class="mt-6">
+      <!-- Adsense placeholder -->
+      <div class="bg-white text-black p-4 rounded-lg shadow-md">
+        Paste your Google Adsense code here
+      </div>
+    </div>
+  </section>
+
+  <!-- Playground -->
+  <section class="max-w-4xl mx-auto px-6 py-12">
+    <h2 class="text-2xl font-bold mb-4 text-center">Playground</h2>
+    
+    <!-- Styled Upload Button -->
+    <div class="flex justify-center mb-6">
+      <label id="uploadLabel" for="upload" 
+        class="cursor-pointer bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-lg shadow-lg transition">
+        Upload Cursor (PNG/JPEG)
+      </label>
+      <input type="file" id="upload" accept="image/png, image/jpeg" class="hidden">
+    </div>
+
+    <div id="playground">Upload an image to preview your cursor</div>
+  </section>
+
+  <!-- Download & Dev -->
+  <section class="max-w-4xl mx-auto px-6 py-12 grid md:grid-cols-2 gap-8">
+    <div class="p-6 bg-gray-50 rounded-xl shadow">
+      <h3 class="text-xl font-semibold mb-3">Download</h3>
+      <button id="downloadBtn" disabled
+        class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg disabled:opacity-50">
+        Download PNG Cursor
+      </button>
+    </div>
+    <div class="p-6 bg-gray-50 rounded-xl shadow">
+      <h3 class="text-xl font-semibold mb-3">For Developers</h3>
+      <pre id="codeSnippet" class="bg-black text-green-400 p-4 rounded-lg overflow-x-auto">/* Upload image to generate CSS */</pre>
+      <button id="copyBtn" disabled
+        class="mt-3 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg disabled:opacity-50">
+        Copy Code
+      </button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="text-center py-8 bg-gray-100 mt-12">
+    <p class="mb-4">© 2025 Change My Cursor</p>
+    <div class="flex justify-center gap-6">
+      <a href="#" class="hover:text-emerald-600">GitHub</a>
+      <a href="#" class="hover:text-emerald-600">Twitter</a>
+      <a href="#" class="hover:text-emerald-600">LinkedIn</a>
+      <a href="#" class="hover:text-emerald-600">Instagram</a>
+    </div>
+  </footer>
+
+  <!-- Script -->
+  <script>
+    const upload = document.getElementById('upload');
+    const uploadLabel = document.getElementById('uploadLabel');
+    const playground = document.getElementById('playground');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const codeSnippet = document.getElementById('codeSnippet');
+    const copyBtn = document.getElementById('copyBtn');
+    let uploadedURL = "";
+    let uploadedName = "";
+
+    upload.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      uploadedName = file.name.replace(/\s+/g, "-"); // safe filename
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.src = event.target.result;
+
+        img.onload = function() {
+          // Resize to max 32x32 for cursor
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          const size = 32;
+          canvas.width = size;
+          canvas.height = size;
+          ctx.clearRect(0, 0, size, size);
+          ctx.drawImage(img, 0, 0, size, size);
+
+          uploadedURL = canvas.toDataURL("image/png");
+
+          // Playground preview
+          playground.style.cursor = `url(${uploadedURL}), auto`;
+          playground.textContent = "Hover here to test your cursor!";
+
+          // Change upload button text
+          uploadLabel.textContent = "File Uploaded ✅";
+          uploadLabel.classList.replace("bg-emerald-500", "bg-blue-500");
+
+          // Enable download
+          downloadBtn.disabled = false;
+          downloadBtn.onclick = () => {
+            const a = document.createElement('a');
+            a.href = uploadedURL;
+            a.download = uploadedName || "custom-cursor.png";
+            a.click();
+          };
+
+          // Dev CSS code
+          const css = `body {\n  cursor: url('${uploadedName || "custom-cursor.png"}'), auto;\n}`;
+          codeSnippet.textContent = css;
+
+          // Copy button
+          copyBtn.disabled = false;
+          copyBtn.onclick = () => {
+            navigator.clipboard.writeText(css);
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => copyBtn.textContent = "Copy Code", 1500);
+          };
+        };
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
+
+</body>
+</html>
